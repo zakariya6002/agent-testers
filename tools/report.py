@@ -5,9 +5,10 @@ Writes runs/<id>/report/ (index.html + shots/*.jpg) and runs/<id>/report/bugs.js
 Grouping uses the tool's own Claude grouping (scripts/summarize.py); without the claude CLI
 it falls back to identical titles.
 """
-import html, json, os, sys
+import html, json, os, re, sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import summarize as s  # noqa: E402
@@ -34,11 +35,33 @@ def in_app(run, persona, nums):
     return nums[0]
 
 
+PRIVATE = re.compile(r"\d[\d +()-]{7,}\d")  # phone numbers and long IDs typed into fields
+
+
+def hide_private(im, xml):
+    """Blurs every on-screen text that looks like a phone number, and every password field."""
+    if not xml.exists():
+        return im
+    try:
+        nodes = ET.parse(xml).iter("node")
+    except ET.ParseError:
+        return im
+    for node in nodes:
+        text = node.get("text", "")
+        if node.get("password") == "true" or PRIVATE.search(text):
+            b = re.findall(r"\d+", node.get("bounds", ""))
+            if len(b) == 4:
+                box = tuple(map(int, b))
+                if box[2] > box[0] and box[3] > box[1]:
+                    im.paste(im.crop(box).filter(ImageFilter.GaussianBlur(18)), box[:2])
+    return im
+
+
 def shot(run, persona, n, dest):
     for src in (run / persona / "results" / persona / f"{n}.png",):
         if src.exists():
             name = f"{persona}-{n}.jpg"
-            im = Image.open(src).convert("RGB")
+            im = hide_private(Image.open(src).convert("RGB"), src.with_suffix(".xml"))
             im.thumbnail((540, 1200))
             im.save(dest / name, quality=80)
             return name

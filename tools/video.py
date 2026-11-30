@@ -4,7 +4,7 @@ Usage: python3 tools/video.py runs/<id>   (after tools/report.py)
 Writes runs/<id>/report/video.mp4: an intro of 4 phones side by side (real recordings,
 idle time sped up), then each distinct bug with the screenshots of the phones that hit it.
 """
-import json, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -93,7 +93,8 @@ def main(run_dir):
     parts = []
     title(data["app"], phones, bugs, tmp / "title.png"); parts.append((tmp / "title.png", 3))
     most = sorted({p for b in bugs for p in b["personas"]}, key=lambda p: -sum(p in b["personas"] for b in bugs))
-    clip = intro(run, most, tmp / "intro.mp4")
+    # shortcut: the recordings show what testers type at sign-in (phone numbers); NO_INTRO=1 leaves them out
+    clip = None if os.environ.get("NO_INTRO") == "1" else intro(run, most, tmp / "intro.mp4")
     for n, b in enumerate(bugs, 1):
         card(b, n, len(bugs), phones, rep, tmp / f"bug{n:02d}.png"); parts.append((tmp / f"bug{n:02d}.png", 6))
     segs = []
