@@ -45,6 +45,16 @@ On every screen you reach (the sign-in screens included):
   In the phone number field use only clearly fake values like 0000000000 or
   abc, never a number that could belong to someone.
 
+## Layout of icons and buttons
+
+On every screen, in both themes, report:
+
+- icons or buttons that are misplaced: not aligned with the text or the other
+  buttons, off-centre, overlapping something, or partly off the screen;
+- an icon that does not match its label, is missing, stretched or blurry;
+- buttons of the same kind with different sizes, colours or spacing;
+- anything that moves or jumps when the keyboard opens or closes.
+
 ## Dark mode
 
 Check every screen in both themes. Go through the app once in the theme your
