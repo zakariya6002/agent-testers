@@ -31,3 +31,26 @@ Once signed in:
 Also report: text that is cut or overlaps at your text size, buttons under the
 keyboard or the navigation bar, amounts in rand (R) that look wrong for your
 language, and any step where you did not know what to do next.
+
+## Every button and input field
+
+On every screen you reach (the sign-in screens included):
+
+- Tap every button, link, tab and toggle once (except the ones forbidden above),
+  and report any that does nothing, gives no feedback, or is too small to hit.
+- In every input field, try: empty, spaces only, letters where digits belong,
+  too short, too long (40 characters), and pasted text. Report missing or vague
+  error messages, errors that stay after the text is fixed, fields hidden by the
+  keyboard, and the wrong keyboard type (letters for a phone number or PIN).
+  In the phone number field use only clearly fake values like 0000000000 or
+  abc, never a number that could belong to someone.
+
+## Dark mode
+
+Check every screen in both themes. Go through the app once in the theme your
+phone starts in, then switch the other theme on and look at each screen again:
+
+- Android: `adb shell cmd uimode night yes` (dark) or `adb shell cmd uimode night no` (light).
+
+Report text, icons, input borders, placeholders or buttons that are hard to see
+or invisible in either theme, and screens that do not follow the theme at all.
